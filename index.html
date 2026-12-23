@@ -10,8 +10,9 @@
   <meta name="apple-mobile-web-app-title" content="وَرَق" />
   <meta name="theme-color" content="#E5D9C6" id="meta-theme-color" />
   <title>وَرَق — قارئ كتب وكشكول</title>
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%235A3B26'/%3E%3Crect x='26' y='28' width='140' height='136' rx='10' fill='%23F7EFE0'/%3E%3Cline x1='96' y1='28' x2='96' y2='164' stroke='%23CBB89D' stroke-width='3'/%3E%3Cpath d='M124 28h18v58l-9-8-9 8z' fill='%238E2D2D'/%3E%3Ctext x='61' y='112' text-anchor='middle' font-family='serif' font-size='56' fill='%233B2618'%3E%D9%88%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" id="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%235A3B26'/%3E%3Crect x='26' y='28' width='140' height='136' rx='10' fill='%23F7EFE0'/%3E%3Cline x1='96' y1='28' x2='96' y2='164' stroke='%23CBB89D' stroke-width='3'/%3E%3Cpath d='M124 28h18v58l-9-8-9 8z' fill='%238E2D2D'/%3E%3Ctext x='61' y='112' text-anchor='middle' font-family='serif' font-size='56' fill='%233B2618'%3E%D9%88%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -1733,6 +1734,16 @@
       pointer-events: none;
       direction: rtl;
     }
+
+    /* ===== صفحة واحدة ===== */
+    .page-slot.left-slot, .book-spine-crease { display: none; }
+    .page-slot.right-slot { width: 100%; }
+    .flip-leaf.dir-next, .flip-leaf.dir-prev { left: 0; width: 100%; transform-origin: right center; }
+    .flip-shadow-under { width: 100%; }
+    .silk-ribbon { left: 36px; }
+    .nb-text-layer { overflow-y: auto; font-size: 18px; }
+    #nb-workspace:focus-within { align-items: flex-start; }
+    .icon-btn.back-btn { width: auto; padding: 0 12px; gap: 4px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -1799,9 +1810,7 @@
     <section class="view" id="view-reader">
       <header class="stage-topbar" id="reader-topbar">
         <div class="topbar-group">
-          <button class="icon-btn" id="btn-reader-back" aria-label="العودة للمكتبة" title="رجوع">
-            <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
-          </button>
+          <button class="icon-btn back-btn" id="btn-reader-back" aria-label="العودة للمكتبة" title="رجوع"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>رجوع</span></button>
         </div>
         <div class="topbar-title-wrap">
           <div class="topbar-title" id="reader-title">الكتاب</div>
@@ -1853,9 +1862,7 @@
     <section class="view" id="view-notebook">
       <header class="stage-topbar" id="nb-topbar">
         <div class="topbar-group">
-          <button class="icon-btn" id="btn-nb-back" aria-label="العودة للكشاكيل" title="رجوع">
-            <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
-          </button>
+          <button class="icon-btn back-btn" id="btn-nb-back" aria-label="العودة للكشاكيل" title="رجوع"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>رجوع</span></button>
         </div>
         <div class="topbar-title-wrap">
           <div class="topbar-title" id="nb-title">كشكول</div>
@@ -2006,15 +2013,11 @@
       </div>
       <div class="menu-list">
         <button class="menu-item" id="btn-nb-add-spread">
-          <span>إضافة صفحتين جديدتين</span>
+          <span>إضافة صفحة جديدة</span>
           <span>+</span>
         </button>
         <button class="menu-item" id="btn-nb-clear-right">
-          <span>مسح الصفحة اليمنى الحالية</span>
-          <span>↺</span>
-        </button>
-        <button class="menu-item" id="btn-nb-clear-left">
-          <span>مسح الصفحة اليسرى الحالية</span>
+          <span>مسح الصفحة الحالية</span>
           <span>↺</span>
         </button>
         <button class="menu-item" id="btn-nb-rename">
@@ -2109,30 +2112,6 @@
       ];
 
       /* ==================== PWA MANIFEST & PREFS ==================== */
-      function installDynamicManifest() {
-        try {
-          const iconSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='#5A3B26'/><rect x='26' y='28' width='140' height='136' rx='10' fill='#F7EFE0'/><line x1='96' y1='28' x2='96' y2='164' stroke='#CBB89D' stroke-width='3'/><path d='M124 28h18v58l-9-8-9 8z' fill='#8E2D2D'/><text x='61' y='112' text-anchor='middle' font-family='serif' font-size='56' fill='#3B2618'>و</text></svg>`;
-          const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(iconSvg)));
-          const manifest = {
-            name: 'وَرَق — قارئ كتب وكشكول',
-            short_name: 'وَرَق',
-            description: 'قارئ كتب ورقي وكشكول للكتابة والرسم',
-            lang: 'ar',
-            dir: 'rtl',
-            display: 'standalone',
-            background_color: '#DFD2BE',
-            theme_color: '#5A3B26',
-            start_url: '.',
-            icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
-          };
-          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          const link = document.createElement('link');
-          link.rel = 'manifest';
-          link.href = URL.createObjectURL(blob);
-          document.head.appendChild(link);
-        } catch (e) {}
-      }
-
       const defaultPrefs = {
         theme: 'day',
         lastTab: 'books',
@@ -2633,9 +2612,9 @@
         booksList.forEach(book => {
           const card = document.createElement('article');
           card.className = 'item-card';
-          const lastPage = book.currentSpread * 2 + 1;
+          const lastPage = (book.currentSpread || 0) * (book.onePage ? 1 : 2) + 1;
           const totalP = book.totalPages || 0;
-          const pct = totalP > 0 ? Math.min(100, Math.round(((book.currentSpread * 2 + 2) / totalP) * 100)) : 0;
+          const pct = totalP > 0 ? Math.min(100, Math.round(((lastPage) / totalP) * 100)) : 0;
           const formatLabel = book.format === 'pdf' ? 'PDF' : book.format === 'epub' ? 'EPUB' : 'نموذج';
           const hasBookmark = Array.isArray(book.bookmarks) && book.bookmarks.length > 0;
           const subText = totalP > 0 ? `صفحة ${toAr(Math.min(lastPage, totalP))} من ${toAr(totalP)}` : 'جاهز للقراءة';
@@ -2693,7 +2672,7 @@
             <div class="card-meta">
               <div class="card-meta-info">
                 <div class="card-name">${escapeHtml(nb.title)}</div>
-                <div class="card-sub">آخر صفحة: ${toAr(nb.currentSpread * 2 + 1)}</div>
+                <div class="card-sub">آخر صفحة: ${toAr((nb.currentSpread || 0) * (nb.onePage ? 1 : 2) + 1)}</div>
               </div>
               <button class="card-del-btn" aria-label="حذف الكشكول" title="حذف">
                 <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>
@@ -2837,7 +2816,7 @@
         function setProgress(s, p) {
           const clamped = Math.max(0, Math.min(1, p));
           s.progress = clamped;
-          const deg = s.dir === 'next' ? clamped * 180 : -clamped * 180;
+          const deg = s.dir === 'next' ? clamped * 180 : (1 - clamped) * 180;
           s.leaf.style.transform = `rotateY(${deg}deg)`;
           const sin = Math.sin(clamped * Math.PI);
           s.underShadow.style.opacity = (sin * 0.72).toFixed(3);
@@ -2988,24 +2967,15 @@
         const wsH = Math.max(220, ws.clientHeight - 24);
         const isNarrow = wsW < 540;
 
-        // Target aspect ratio of the TWO-PAGE open spread (width / height)
-        let targetAspect = isNarrow ? 0.86 : 1.42;
+        let w = Math.min(wsW, 600);
+        let h = Math.min(wsH, 900);
         if (activeBook && activeBook.format === 'pdf' && activeBook._pdfRatio) {
-          targetAspect = activeBook._pdfRatio * 2;
+          h = Math.min(h, w / activeBook._pdfRatio);
+          w = h * activeBook._pdfRatio;
         }
-
-        let w = wsW;
-        let h = w / targetAspect;
-        if (h > wsH) {
-          h = wsH;
-          w = h * targetAspect;
-        }
-        // Keep a comfortable max book size
-        w = Math.min(w, 1020);
-        h = Math.min(h, 760);
         readerBookOuter.style.width = Math.round(w) + 'px';
         readerBookOuter.style.height = Math.round(h) + 'px';
-        return { spreadW: Math.round(w), spreadH: Math.round(h), pageW: Math.round((w - 14) / 2), pageH: Math.round(h - 8) };
+        return { pageW: Math.round(w - 14), pageH: Math.round(h - 8) };
       }
 
       function computeBaseFontSize(pageW) {
@@ -3153,7 +3123,7 @@
           return readerPdfCache.get(pageNum);
         }
         const page = await activePdfDoc.getPage(pageNum);
-        const slotW = Math.max(120, (readerBookOuter.clientWidth - 14) / 2 - 12);
+        const slotW = Math.max(120, readerBookOuter.clientWidth - 26);
         const slotH = Math.max(120, readerBookOuter.clientHeight - 36);
         const baseVp = page.getViewport({ scale: 1 });
         const fitScale = Math.min(slotW / baseVp.width, slotH / baseVp.height);
@@ -3239,14 +3209,12 @@
 
       function getReaderTotalSpreads() {
         if (!activeBook || !activeBook.totalPages) return 1;
-        return Math.max(1, Math.ceil(activeBook.totalPages / 2));
+        return Math.max(1, activeBook.totalPages);
       }
 
       function isCurrentSpreadBookmarked() {
         if (!activeBook || !Array.isArray(activeBook.bookmarks)) return false;
-        const pRight = activeBook.currentSpread * 2 + 1;
-        const pLeft = pRight + 1;
-        return activeBook.bookmarks.includes(pRight) || activeBook.bookmarks.includes(pLeft);
+        return activeBook.bookmarks.includes(activeBook.currentSpread + 1);
       }
 
       function updateReaderUI() {
@@ -3255,13 +3223,10 @@
         const totalSpreads = getReaderTotalSpreads();
         const s = Math.min(activeBook.currentSpread, totalSpreads - 1);
         activeBook.currentSpread = s;
-        const pRight = s * 2 + 1;
-        const pLeft = pRight + 1 <= total ? pRight + 1 : null;
+        const page = s + 1;
 
         document.getElementById('reader-title').textContent = activeBook.title;
-        document.getElementById('reader-sub').textContent = pLeft
-          ? `صفحة ${toAr(pRight)} – ${toAr(pLeft)} من ${toAr(total)}`
-          : `صفحة ${toAr(pRight)} من ${toAr(total)}`;
+        document.getElementById('reader-sub').textContent = `صفحة ${toAr(page)} من ${toAr(total)}`;
 
         const range = document.getElementById('reader-range');
         range.max = Math.max(0, totalSpreads - 1);
@@ -3276,7 +3241,7 @@
 
         // Pre-render neighbor PDF spreads smoothly
         if (activeBook.format === 'pdf' && activePdfDoc) {
-          [pRight + 2, pRight + 3, pRight - 1, pRight - 2].forEach(pn => {
+          [page + 1, page + 2, page - 1].forEach(pn => {
             if (pn >= 1 && pn <= total && !readerPdfCache.has(pn)) {
               renderPdfPageCanvas(pn).catch(() => {});
             }
@@ -3286,12 +3251,8 @@
 
       function renderReaderSpread(s = activeBook.currentSpread) {
         if (!activeBook) return;
-        const pRight = s * 2 + 1;
-        const pLeft = pRight + 1;
         readerRightSlot.innerHTML = '';
-        readerLeftSlot.innerHTML = '';
-        readerRightSlot.appendChild(buildReaderPageEl(pRight));
-        readerLeftSlot.appendChild(buildReaderPageEl(pLeft));
+        readerRightSlot.appendChild(buildReaderPageEl(s + 1));
         updateReaderUI();
       }
 
@@ -3311,6 +3272,7 @@
         const book = await dbGet('books', bookId);
         if (!book) return;
         activeBook = book;
+        if (!book.onePage) { book.currentSpread = (book.currentSpread || 0) * 2; book.onePage = true; }
         activePdfDoc = null;
         readerPdfCache.clear();
         readerZoom = 1;
@@ -3365,21 +3327,14 @@
         getCanGoPrev: () => activeBook && activeBook.currentSpread > 0,
         buildFaceEl: (dir, face) => {
           const s = activeBook.currentSpread;
-          if (dir === 'next') {
-            return buildReaderPageEl(face === 'front' ? s * 2 + 2 : (s + 1) * 2 + 1);
-          } else {
-            return buildReaderPageEl(face === 'front' ? s * 2 + 1 : (s - 1) * 2 + 2);
-          }
+          return buildReaderPageEl(dir === 'next' ? s + 1 : s);
         },
         onCommit: (dir, phase) => {
           const s = activeBook.currentSpread;
           if (phase === 'prepare') {
             if (dir === 'next') {
-              readerLeftSlot.innerHTML = '';
-              readerLeftSlot.appendChild(buildReaderPageEl((s + 1) * 2 + 2));
-            } else {
               readerRightSlot.innerHTML = '';
-              readerRightSlot.appendChild(buildReaderPageEl((s - 1) * 2 + 1));
+              readerRightSlot.appendChild(buildReaderPageEl(s + 2));
             }
           } else if (phase === 'finish') {
             activeBook.currentSpread = dir === 'next' ? s + 1 : s - 1;
@@ -3391,7 +3346,7 @@
         },
         onTapMiddle: () => {
           readerChromeHidden = !readerChromeHidden;
-          document.getElementById('reader-topbar').classList.toggle('hidden-bar', readerChromeHidden);
+          
           document.getElementById('reader-bottom-bar').classList.toggle('hidden-bar', readerChromeHidden);
         }
       });
@@ -3419,16 +3374,14 @@
       function toggleBookmark() {
         if (!activeBook) return;
         if (!Array.isArray(activeBook.bookmarks)) activeBook.bookmarks = [];
-        const pRight = activeBook.currentSpread * 2 + 1;
-        const pLeft = pRight + 1;
-        const already = activeBook.bookmarks.includes(pRight) || activeBook.bookmarks.includes(pLeft);
-        if (already) {
-          activeBook.bookmarks = activeBook.bookmarks.filter(p => p !== pRight && p !== pLeft);
+        const page = activeBook.currentSpread + 1;
+        if (activeBook.bookmarks.includes(page)) {
+          activeBook.bookmarks = activeBook.bookmarks.filter(p => p !== page);
           showToast('تمت إزالة فاصل الكتاب');
         } else {
-          activeBook.bookmarks.push(pRight);
+          activeBook.bookmarks.push(page);
           activeBook.bookmarks.sort((a, b) => a - b);
-          showToast(`تم حفظ الصفحة ${toAr(pRight)} بفاصل الكتاب`);
+          showToast(`تم حفظ الصفحة ${toAr(page)} بفاصل الكتاب`);
         }
         updateReaderUI();
         saveActiveBookProgress();
@@ -3458,7 +3411,7 @@
             </button>
           `;
           item.addEventListener('click', () => {
-            activeBook.currentSpread = Math.floor((p - 1) / 2);
+            activeBook.currentSpread = p - 1;
             renderReaderSpread(activeBook.currentSpread);
             saveActiveBookProgress();
             closeModal('modal-reader-menu');
@@ -3482,14 +3435,14 @@
       function repaginateKeepPosition() {
         if (!activeBook || activeBook.format === 'pdf') return;
         const oldTotal = Math.max(1, readerPages.length);
-        const ratio = (activeBook.currentSpread * 2) / oldTotal;
+        const ratio = activeBook.currentSpread / oldTotal;
         const { pageW, pageH } = computeReaderLayoutSize();
         const fs = computeBaseFontSize(pageW);
         readerSpreadEl.style.setProperty('--reader-font-size', fs + 'px');
         readerPages = paginateBlocks(activeBook.blocks || [], pageW, pageH, fs);
         activeBook.totalPages = readerPages.length;
         const targetPage = Math.round(ratio * activeBook.totalPages);
-        activeBook.currentSpread = Math.max(0, Math.min(getReaderTotalSpreads() - 1, Math.floor(targetPage / 2)));
+        activeBook.currentSpread = Math.max(0, Math.min(getReaderTotalSpreads() - 1, targetPage));
         renderReaderSpread(activeBook.currentSpread);
         document.getElementById('font-scale-label').textContent = toAr(Math.round((activeBook.fontScale || 1) * 100)) + '٪';
         saveActiveBookProgress();
@@ -3530,20 +3483,11 @@
         const ws = document.getElementById('nb-workspace');
         const wsW = Math.max(260, ws.clientWidth - 24);
         const wsH = Math.max(220, ws.clientHeight - 24);
-        const isNarrow = wsW < 540;
-        const targetAspect = isNarrow ? 0.96 : 1.38;
-        let w = wsW;
-        let h = w / targetAspect;
-        if (h > wsH) {
-          h = wsH;
-          w = h * targetAspect;
-        }
-        w = Math.min(w, 1020);
-        h = Math.min(h, 760);
+        const w = Math.min(wsW, 600);
+        const h = Math.min(wsH, 900);
         nbBookOuter.style.width = Math.round(w) + 'px';
         nbBookOuter.style.height = Math.round(h) + 'px';
-        const lineH = w < 460 ? 22 : w < 680 ? 26 : 30;
-        document.documentElement.style.setProperty('--nb-line-h', lineH + 'px');
+        document.documentElement.style.setProperty('--nb-line-h', '30px');
       }
 
       function setNbSaveStatus(text) {
@@ -3596,12 +3540,8 @@
       function updateUndoButton() {
         const btn = document.getElementById('tool-undo');
         if (!activeNb) { btn.disabled = true; return; }
-        const pRight = activeNb.currentSpread * 2 + 1;
-        const pLeft = pRight + 1;
-        const target = (lastDrawnPage === pRight || lastDrawnPage === pLeft) ? lastDrawnPage : pRight;
-        const stack = nbUndoStacks.get(target);
-        const altStack = nbUndoStacks.get(target === pRight ? pLeft : pRight);
-        btn.disabled = !((stack && stack.length > 0) || (altStack && altStack.length > 0));
+        const stack = nbUndoStacks.get(activeNb.currentSpread + 1);
+        btn.disabled = !(stack && stack.length);
       }
 
       function drawDataUrlOnCanvas(canvas, ctx, dataUrl) {
@@ -3812,20 +3752,12 @@
       async function renderNbSpread(s = activeNb.currentSpread) {
         if (!activeNb) return;
         livePages = {};
-        const pRight = s * 2 + 1;
-        const pLeft = pRight + 1;
-        // Preload adjacent pages quietly so flips are smooth
-        await Promise.all([
-          buildLiveNbPageSlot(nbRightSlot, pRight),
-          buildLiveNbPageSlot(nbLeftSlot, pLeft),
-        ]);
-        const totalSpreads = Math.max(1, Math.ceil(activeNb.totalPages / 2));
-        updatePaperStacks(nbSpreadEl, s, totalSpreads);
+        const page = s + 1;
+        await buildLiveNbPageSlot(nbRightSlot, page);
+        updatePaperStacks(nbSpreadEl, s, Math.max(1, activeNb.totalPages));
         updateUndoButton();
-
-        // Preload next spread cache silently
-        if (pLeft + 1 <= activeNb.totalPages) getNbPageData(pLeft + 1);
-        if (pLeft + 2 <= activeNb.totalPages) getNbPageData(pLeft + 2);
+        if (page + 1 <= activeNb.totalPages) getNbPageData(page + 1);
+        if (page - 1 >= 1) getNbPageData(page - 1);
       }
 
       function setNbMode(mode) {
@@ -3838,6 +3770,11 @@
         document.getElementById('nb-flip-overlay').style.display = mode === 'flip' ? 'flex' : 'none';
         if (mode !== 'pen') {
           document.getElementById('nb-pen-options').classList.remove('open');
+        }
+        const live = activeNb && livePages[activeNb.currentSpread + 1];
+        if (live) {
+          if (mode === 'text') live.textarea.focus();
+          else live.textarea.blur();
         }
       }
 
@@ -3854,6 +3791,8 @@
         const nb = await dbGet('notebooks', nbId);
         if (!nb) return;
         activeNb = nb;
+        if (!nb.onePage) { nb.currentSpread = (nb.currentSpread || 0) * 2; nb.onePage = true; }
+        livePages = {};
         nbPageCache.clear();
         nbUndoStacks.clear();
         lastDrawnPage = null;
@@ -3874,29 +3813,21 @@
         getCanGoPrev: () => activeNb && activeNb.currentSpread > 0,
         buildFaceEl: (dir, face) => {
           const s = activeNb.currentSpread;
-          if (dir === 'next') {
-            return buildNbFaceSnapshot(face === 'front' ? s * 2 + 2 : (s + 1) * 2 + 1);
-          } else {
-            return buildNbFaceSnapshot(face === 'front' ? s * 2 + 1 : (s - 1) * 2 + 2);
-          }
+          return buildNbFaceSnapshot(dir === 'next' ? s + 1 : s);
         },
         onCommit: async (dir, phase) => {
           const s = activeNb.currentSpread;
           if (phase === 'prepare') {
             if (dir === 'next') {
-              nbLeftSlot.innerHTML = '';
-              nbLeftSlot.appendChild(buildNbFaceSnapshot((s + 1) * 2 + 2));
-            } else {
               nbRightSlot.innerHTML = '';
-              nbRightSlot.appendChild(buildNbFaceSnapshot((s - 1) * 2 + 1));
+              nbRightSlot.appendChild(buildNbFaceSnapshot(s + 2));
             }
           } else if (phase === 'finish') {
             await flushAllPendingNbSaves();
             activeNb.currentSpread = dir === 'next' ? s + 1 : s - 1;
-            const neededPages = (activeNb.currentSpread + 1) * 2;
-            if (neededPages > activeNb.totalPages) {
-              activeNb.totalPages = neededPages;
-              showToast('تمت إضافة صفحتين جديدتين');
+            if (activeNb.currentSpread + 1 > activeNb.totalPages) {
+              activeNb.totalPages = activeNb.currentSpread + 1;
+              showToast('تمت إضافة صفحة جديدة');
             }
             activeNb.updatedAt = Date.now();
             await dbPut('notebooks', activeNb);
@@ -3950,12 +3881,7 @@
 
       document.getElementById('tool-undo').addEventListener('click', async () => {
         if (!activeNb) return;
-        const pRight = activeNb.currentSpread * 2 + 1;
-        const pLeft = pRight + 1;
-        let target = (lastDrawnPage === pRight || lastDrawnPage === pLeft) ? lastDrawnPage : pRight;
-        if (!nbUndoStacks.get(target) || nbUndoStacks.get(target).length === 0) {
-          target = target === pRight ? pLeft : pRight;
-        }
+        const target = activeNb.currentSpread + 1;
         const stack = nbUndoStacks.get(target);
         if (!stack || !stack.length || !livePages[target]) return;
 
@@ -3988,18 +3914,17 @@
         showToast(`تم مسح صفحة ${toAr(pageIndex)}`);
       }
 
-      document.getElementById('btn-nb-clear-right').addEventListener('click', () => activeNb && clearNbPage(activeNb.currentSpread * 2 + 1));
-      document.getElementById('btn-nb-clear-left').addEventListener('click', () => activeNb && clearNbPage(activeNb.currentSpread * 2 + 2));
+      document.getElementById('btn-nb-clear-right').addEventListener('click', () => activeNb && clearNbPage(activeNb.currentSpread + 1));
 
       document.getElementById('btn-nb-add-spread').addEventListener('click', async () => {
         if (!activeNb) return;
         await flushAllPendingNbSaves();
-        activeNb.totalPages += 2;
-        activeNb.currentSpread = Math.ceil(activeNb.totalPages / 2) - 1;
+        activeNb.totalPages += 1;
+        activeNb.currentSpread = activeNb.totalPages - 1;
         await dbPut('notebooks', activeNb);
         await renderNbSpread(activeNb.currentSpread);
         closeModal('modal-nb-menu');
-        showToast('تمت إضافة صفحتين جديدتين');
+        showToast('تمت إضافة صفحة جديدة');
       });
 
       document.getElementById('btn-nb-rename').addEventListener('click', async () => {
@@ -4123,6 +4048,8 @@
       window.addEventListener('resize', () => {
         clearTimeout(readerResizeTimer);
         readerResizeTimer = setTimeout(() => {
+          // ظهور الكيبورد يغيّر حجم الشاشة؛ لا نعيد رسم الصفحة أثناء الكتابة
+          if (document.activeElement && document.activeElement.classList.contains('nb-text-layer')) return;
           if (activeBook && document.getElementById('view-reader').classList.contains('active')) {
             if (activeBook.format === 'pdf') {
               readerPdfCache.clear();
@@ -4153,7 +4080,7 @@
 
       /* ==================== BOOT ==================== */
       async function boot() {
-        installDynamicManifest();
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
         applyTheme(prefs.theme);
         setShelfTab(prefs.lastTab || 'books');
         try {
